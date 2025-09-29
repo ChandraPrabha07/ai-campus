@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusGuide AI</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1000px; margin: 0 auto; padding: 20px; }
+        .controls { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+        .control-group { display: flex; flex-direction: column; }
+        .control-group label { font-weight: bold; margin-bottom: 5px; }
+        select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; min-width: 150px; }
+        .buildings-list { background: #f9f9f9; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .buildings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+        .building-item { background: white; padding: 8px; border-radius: 3px; border-left: 3px solid #2196F3; }
+        .chat-container { border: 1px solid #ddd; height: 300px; overflow-y: auto; padding: 10px; margin: 10px 0; }
+        .user-msg { background: #e3f2fd; padding: 8px; margin: 5px 0; border-radius: 5px; }
+        .ai-msg { background: #f5f5f5; padding: 8px; margin: 5px 0; border-radius: 5px; }
+        input[type="text"] { width: 60%; padding: 10px; }
+        button { padding: 10px 20px; background: #2196F3; color: white; border: none; cursor: pointer; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>🎓 CampusGuide AI</h1>
+    <p>Your intelligent campus navigation assistant</p>
+    
+    <div class="buildings-list">
+        <h3>📍 Available Buildings</h3>
+        <div class="buildings-grid" id="buildingsGrid">
+            <div class="building-item"><strong>Main Administration</strong><br><small>BLDG-01 - Admissions, Registrar</small></div>
+            <div class="building-item"><strong>Library</strong><br><small>BLDG-02 - Central Library, Study Halls</small></div>
+            <div class="building-item"><strong>Student Union</strong><br><small>BLDG-03 - Cafeteria, Bookstore, Student Services</small></div>
+            <div class="building-item"><strong>Engineering Building</strong><br><small>BLDG-04 - Mechanical, Electrical, Civil Engineering</small></div>
+            <div class="building-item"><strong>Computer Science Building</strong><br><small>BLDG-05 - CS Department, IT Labs</small></div>
+            <div class="building-item"><strong>Medical Center</strong><br><small>BLDG-06 - Health Services, Pharmacy</small></div>
+            <div class="building-item"><strong>Watson Hall</strong><br><small>BLDG-07 - Lecture Halls</small></div>
+            <div class="building-item"><strong>Arts Building</strong><br><small>BLDG-08 - Fine Arts, Music, Theater</small></div>
+            <div class="building-item"><strong>Business School</strong><br><small>BLDG-09 - MBA, Finance, Marketing</small></div>
+            <div class="building-item"><strong>Chemistry Lab</strong><br><small>BLDG-10 - Chemistry Department, Research Labs</small></div>
+            <div class="building-item"><strong>Biology Building</strong><br><small>BLDG-11 - Life Sciences, Research</small></div>
+            <div class="building-item"><strong>Mathematics Building</strong><br><small>BLDG-12 - Math Department, Statistics</small></div>
+            <div class="building-item"><strong>Language Center</strong><br><small>BLDG-13 - Foreign Languages, Literature</small></div>
+            <div class="building-item"><strong>Psychology Building</strong><br><small>BLDG-14 - Psychology, Counseling Services</small></div>
+            <div class="building-item"><strong>Physics Building</strong><br><small>BLDG-15 - Physics Department</small></div>
+            <div class="building-item"><strong>Auditorium</strong><br><small>BLDG-16 - Main Theater, Events Hall</small></div>
+            <div class="building-item"><strong>Sports Complex</strong><br><small>BLDG-17 - Indoor Sports, Pool</small></div>
+            <div class="building-item"><strong>Parking Garage</strong><br><small>BLDG-18 - Multi-level Parking</small></div>
+            <div class="building-item"><strong>Research Center</strong><br><small>BLDG-19 - Graduate Research, Labs</small></div>
+            <div class="building-item"><strong>Conference Center</strong><br><small>BLDG-20 - Meeting Rooms, Events</small></div>
+            <div class="building-item"><strong>Food Court</strong><br><small>BLDG-21 - Restaurants, Fast Food</small></div>
+            <div class="building-item"><strong>Gym</strong><br><small>BLDG-22 - Athletics</small></div>
+            <div class="building-item"><strong>Maintenance</strong><br><small>BLDG-23 - Facilities, Storage</small></div>
+            <div class="building-item"><strong>Security Office</strong><br><small>BLDG-24 - Campus Security, Lost & Found</small></div>
+            <div class="building-item"><strong>North Dormitory</strong><br><small>BLDG-25 - Student Housing - North</small></div>
+            <div class="building-item"><strong>South Dormitory</strong><br><small>BLDG-26 - Student Housing - South</small></div>
+            <div class="building-item"><strong>East Dormitory</strong><br><small>BLDG-27 - Student Housing - East</small></div>
+            <div class="building-item"><strong>West Dormitory</strong><br><small>BLDG-28 - Student Housing - West</small></div>
+            <div class="building-item"><strong>Graduate Housing</strong><br><small>BLDG-29 - Graduate Student Housing</small></div>
+            <div class="building-item"><strong>Faculty Housing</strong><br><small>BLDG-30 - Faculty Apartments</small></div>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <div class="control-group">
+            <label>From:</label>
+            <select id="fromLocation">
+                <option value="BLDG-01">Main Administration (BLDG-01)</option>
+                <option value="BLDG-02">Library (BLDG-02)</option>
+                <option value="BLDG-03" selected>Student Union (BLDG-03)</option>
+                <option value="BLDG-04">Engineering Building (BLDG-04)</option>
+                <option value="BLDG-05">Computer Science Building (BLDG-05)</option>
+                <option value="BLDG-06">Medical Center (BLDG-06)</option>
+                <option value="BLDG-07">Watson Hall (BLDG-07)</option>
+                <option value="BLDG-08">Arts Building (BLDG-08)</option>
+                <option value="BLDG-09">Business School (BLDG-09)</option>
+                <option value="BLDG-10">Chemistry Lab (BLDG-10)</option>
+                <option value="BLDG-11">Biology Building (BLDG-11)</option>
+                <option value="BLDG-12">Mathematics Building (BLDG-12)</option>
+                <option value="BLDG-13">Language Center (BLDG-13)</option>
+                <option value="BLDG-14">Psychology Building (BLDG-14)</option>
+                <option value="BLDG-15">Physics Building (BLDG-15)</option>
+                <option value="BLDG-16">Auditorium (BLDG-16)</option>
+                <option value="BLDG-17">Sports Complex (BLDG-17)</option>
+                <option value="BLDG-18">Parking Garage (BLDG-18)</option>
+                <option value="BLDG-19">Research Center (BLDG-19)</option>
+                <option value="BLDG-20">Conference Center (BLDG-20)</option>
+                <option value="BLDG-21">Food Court (BLDG-21)</option>
+                <option value="BLDG-22">Gym (BLDG-22)</option>
+                <option value="BLDG-23">Maintenance (BLDG-23)</option>
+                <option value="BLDG-24">Security Office (BLDG-24)</option>
+                <option value="BLDG-25">North Dormitory (BLDG-25)</option>
+                <option value="BLDG-26">South Dormitory (BLDG-26)</option>
+                <option value="BLDG-27">East Dormitory (BLDG-27)</option>
+                <option value="BLDG-28">West Dormitory (BLDG-28)</option>
+                <option value="BLDG-29">Graduate Housing (BLDG-29)</option>
+                <option value="BLDG-30">Faculty Housing (BLDG-30)</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label>To:</label>
+            <select id="toLocation">
+                <option value="BLDG-01">Main Administration (BLDG-01)</option>
+                <option value="BLDG-02">Library (BLDG-02)</option>
+                <option value="BLDG-03">Student Union (BLDG-03)</option>
+                <option value="BLDG-04">Engineering Building (BLDG-04)</option>
+                <option value="BLDG-05">Computer Science Building (BLDG-05)</option>
+                <option value="BLDG-06">Medical Center (BLDG-06)</option>
+                <option value="BLDG-07">Watson Hall (BLDG-07)</option>
+                <option value="BLDG-08">Arts Building (BLDG-08)</option>
+                <option value="BLDG-09">Business School (BLDG-09)</option>
+                <option value="BLDG-10">Chemistry Lab (BLDG-10)</option>
+                <option value="BLDG-11">Biology Building (BLDG-11)</option>
+                <option value="BLDG-12">Mathematics Building (BLDG-12)</option>
+                <option value="BLDG-13">Language Center (BLDG-13)</option>
+                <option value="BLDG-14">Psychology Building (BLDG-14)</option>
+                <option value="BLDG-15">Physics Building (BLDG-15)</option>
+                <option value="BLDG-16">Auditorium (BLDG-16)</option>
+                <option value="BLDG-17">Sports Complex (BLDG-17)</option>
+                <option value="BLDG-18">Parking Garage (BLDG-18)</option>
+                <option value="BLDG-19" selected>Research Center (BLDG-19)</option>
+                <option value="BLDG-20">Conference Center (BLDG-20)</option>
+                <option value="BLDG-21">Food Court (BLDG-21)</option>
+                <option value="BLDG-22">Gym (BLDG-22)</option>
+                <option value="BLDG-23">Maintenance (BLDG-23)</option>
+                <option value="BLDG-24">Security Office (BLDG-24)</option>
+                <option value="BLDG-25">North Dormitory (BLDG-25)</option>
+                <option value="BLDG-26">South Dormitory (BLDG-26)</option>
+                <option value="BLDG-27">East Dormitory (BLDG-27)</option>
+                <option value="BLDG-28">West Dormitory (BLDG-28)</option>
+                <option value="BLDG-29">Graduate Housing (BLDG-29)</option>
+                <option value="BLDG-30">Faculty Housing (BLDG-30)</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label>Time:</label>
+            <select id="timeSelect">
+                <option value="morning" selected>Morning</option>
+                <option value="afternoon">Afternoon</option>
+                <option value="evening">Evening</option>
+                <option value="night">Night</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label>Weather:</label>
+            <select id="weatherSelect">
+                <option value="sunny">Sunny</option>
+                <option value="cloudy">Cloudy</option>
+                <option value="rainy" selected>Rainy</option>
+                <option value="windy">Windy</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label>&nbsp;</label>
+            <button onclick="getDirections()">Get Directions</button>
+        </div>
+    </div>
+    
+    <div class="chat-container" id="chatContainer">
+        <div class="ai-msg">Hello! I'm CampusGuide AI. Use the dropdowns above for quick directions!</div>
+    </div>
+    
+    <div>
+        <input type="text" id="userInput" placeholder="Ask me for directions..." onkeypress="handleEnter(event)">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <script>
+        const buildings = {
+            "BLDG-01": {name: "Main Administration", dept: "Admissions, Registrar"},
+            "BLDG-02": {name: "Library", dept: "Central Library, Study Halls"},
+            "BLDG-03": {name: "Student Union", dept: "Cafeteria, Bookstore, Student Services"},
+            "BLDG-04": {name: "Engineering Building", dept: "Mechanical, Electrical, Civil Engineering"},
+            "BLDG-05": {name: "Computer Science Building", dept: "CS Department, IT Labs"},
+            "BLDG-06": {name: "Medical Center", dept: "Health Services, Pharmacy"},
+            "BLDG-07": {name: "Watson Hall", dept: "Lecture Halls"},
+            "BLDG-08": {name: "Arts Building", dept: "Fine Arts, Music, Theater"},
+            "BLDG-09": {name: "Business School", dept: "MBA, Finance, Marketing"},
+            "BLDG-10": {name: "Chemistry Lab", dept: "Chemistry Department, Research Labs"},
+            "BLDG-11": {name: "Biology Building", dept: "Life Sciences, Research"},
+            "BLDG-12": {name: "Mathematics Building", dept: "Math Department, Statistics"},
+            "BLDG-13": {name: "Language Center", dept: "Foreign Languages, Literature"},
+            "BLDG-14": {name: "Psychology Building", dept: "Psychology, Counseling Services"},
+            "BLDG-15": {name: "Physics Building", dept: "Physics Department"},
+            "BLDG-16": {name: "Auditorium", dept: "Main Theater, Events Hall"},
+            "BLDG-17": {name: "Sports Complex", dept: "Indoor Sports, Pool"},
+            "BLDG-18": {name: "Parking Garage", dept: "Multi-level Parking"},
+            "BLDG-19": {name: "Research Center", dept: "Graduate Research, Labs"},
+            "BLDG-20": {name: "Conference Center", dept: "Meeting Rooms, Events"},
+            "BLDG-21": {name: "Food Court", dept: "Restaurants, Fast Food"},
+            "BLDG-22": {name: "Gym", dept: "Athletics"},
+            "BLDG-23": {name: "Maintenance", dept: "Facilities, Storage"},
+            "BLDG-24": {name: "Security Office", dept: "Campus Security, Lost & Found"},
+            "BLDG-25": {name: "North Dormitory", dept: "Student Housing - North"},
+            "BLDG-26": {name: "South Dormitory", dept: "Student Housing - South"},
+            "BLDG-27": {name: "East Dormitory", dept: "Student Housing - East"},
+            "BLDG-28": {name: "West Dormitory", dept: "Student Housing - West"},
+            "BLDG-29": {name: "Graduate Housing", dept: "Graduate Student Housing"},
+            "BLDG-30": {name: "Faculty Housing", dept: "Faculty Apartments"}
+        };
+
+        function calculateRoute(from, to, weather) {
+            const distance = Math.abs(parseInt(from.split('-')[1]) - parseInt(to.split('-')[1])) * 100 + 200;
+            const time = Math.ceil(distance / 80);
+            const covered = weather === 'rainy' ? Math.random() > 0.3 : Math.random() > 0.7;
+            
+            return {time, distance, covered};
+        }
+
+        function getDetailedDirections(from, to) {
+            const routes = {
+                'BLDG-06_BLDG-02': [
+                    'Exit Medical Center through the main glass doors',
+                    'Turn LEFT onto Health Sciences Plaza',
+                    'Walk straight for 200m past the Wellness Garden',
+                    'Turn RIGHT at the Central Fountain',
+                    'Continue straight on Academic Way for 150m',
+                    'Library entrance will be on your LEFT (large brick building with columns)'
+                ],
+                'BLDG-03_BLDG-19': [
+                    'Exit Student Union through the south entrance',
+                    'Turn RIGHT onto Campus Drive',
+                    'Walk 300m past the Engineering Quad',
+                    'Turn LEFT at the Science Complex intersection',
+                    'Continue straight for 200m past Chemistry Building',
+                    'Research Center is the modern glass building on your RIGHT'
+                ],
+                'BLDG-22_BLDG-07': [
+                    'Exit Gym through main entrance',
+                    'Turn RIGHT onto Athletic Way',
+                    'Walk 150m past the Tennis Courts',
+                    'Turn LEFT at Crimson Lane intersection',
+                    'Continue straight for 200m past the Science Library',
+                    'Watson Hall is the large brick building past the Engineering Fountain'
+                ]
+            };
+            
+            const routeKey = `${from}_${to}`;
+            if (routes[routeKey]) {
+                return routes[routeKey];
+            }
+            
+            // Generate generic detailed directions
+            const fromName = buildings[from].name;
+            const toName = buildings[to].name;
+            const fromNum = parseInt(from.split('-')[1]);
+            const toNum = parseInt(to.split('-')[1]);
+            
+            const directions = [];
+            directions.push(`Exit ${fromName} through the main entrance`);
+            
+            if (fromNum < toNum) {
+                directions.push('Turn RIGHT and head toward the upper campus');
+                directions.push('Walk along Central Academic Way for ' + Math.abs(fromNum - toNum) * 50 + 'm');
+                if (toNum > 15) {
+                    directions.push('Pass the Science Quad on your left');
+                }
+            } else {
+                directions.push('Turn LEFT and head toward the lower campus');
+                directions.push('Walk along Main Campus Drive for ' + Math.abs(fromNum - toNum) * 50 + 'm');
+                if (toNum < 10) {
+                    directions.push('Pass the Administration Plaza on your right');
+                }
+            }
+            
+            directions.push(`${toName} will be the ${getBuildingDescription(to)} on your ${fromNum < toNum ? 'right' : 'left'}`);
+            
+            return directions;
+        }
+        
+        function getBuildingDescription(buildingCode) {
+            const descriptions = {
+                'BLDG-01': 'large administrative building with white columns',
+                'BLDG-02': 'tall brick building with large windows',
+                'BLDG-03': 'modern building with glass facade',
+                'BLDG-04': 'concrete building with engineering labs',
+                'BLDG-05': 'tech building with blue accents',
+                'BLDG-06': 'medical facility with red cross sign',
+                'BLDG-07': 'traditional lecture hall building',
+                'BLDG-08': 'creative arts building with colorful exterior',
+                'BLDG-09': 'business school with corporate design',
+                'BLDG-19': 'modern glass research facility',
+                'BLDG-22': 'athletic building with sports equipment visible'
+            };
+            return descriptions[buildingCode] || 'campus building';
+        }
+
+        function getDirections() {
+            const from = document.getElementById('fromLocation').value;
+            const to = document.getElementById('toLocation').value;
+            const time = document.getElementById('timeSelect').value;
+            const weather = document.getElementById('weatherSelect').value;
+            
+            if (from === to) {
+                addMessage("Please select different 'From' and 'To' locations.", false);
+                return;
+            }
+            
+            const fromName = buildings[from].name;
+            const toName = buildings[to].name;
+            const route = calculateRoute(from, to, weather);
+            const detailedSteps = getDetailedDirections(from, to);
+            
+            const query = `I need to get from ${fromName} to ${toName}. It's ${time} and ${weather}.`;
+            addMessage(query, true);
+            
+            let response = `**Goal Confirmation:** Getting you from ${fromName} to ${toName}.\n\n`;
+            
+            if (weather === 'rainy' && route.covered) {
+                response += `**Recommended Route:** Covered Route (to stay dry)\n`;
+            } else if (weather === 'rainy' && !route.covered) {
+                response += `**Recommended Route:** Direct Route (bring umbrella)\n`;
+            } else {
+                response += `**Recommended Route:** Direct Route (optimal path)\n`;
+            }
+            
+            response += `**Time:** ${route.time} minutes | **Distance:** ${route.distance}m\n\n`;
+            response += `**Step-by-Step Directions:**\n`;
+            
+            detailedSteps.forEach((step, index) => {
+                response += `${index + 1}. ${step}\n`;
+            });
+            
+            response += '\n';
+            
+            if (weather === 'rainy' && !route.covered) {
+                response += `**Weather Tip:** Bring an umbrella - route is mostly outdoors.\n`;
+            } else if (route.covered) {
+                response += `**Weather Tip:** This route is mostly covered/indoors.\n`;
+            }
+            
+            response += `\n**Landmarks to look for:** ${getBuildingDescription(to)}\n`;
+            response += `\nWould you like directions to another location?`;
+            
+            setTimeout(() => addMessage(response, false), 500);
+        }
+
+        function addMessage(message, isUser) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = isUser ? 'user-msg' : 'ai-msg';
+            messageDiv.innerHTML = message.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addMessage(message, true);
+                addMessage("Please use the dropdowns above for navigation, or ask about specific buildings!", false);
+                input.value = '';
+            }
+        }
+
+        function handleEnter(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+    </script>
+</body>
+</html>
